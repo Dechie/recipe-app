@@ -1,0 +1,16 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "recipe_app (Chrome)",
+      "request": "launch",
+      "type": "dart",
+      "args": ["-d", "chrome", "--no-web-resources-cdn"]
+    },
+    {
+      "name": "recipe_app",
+      "request": "launch",
+      "type": "dart"
+    }
+  ]
+}

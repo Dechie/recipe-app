@@ -11,6 +11,8 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
+  final filterCtrl = TextEditingController();
+  List<Recipe> filteredList = [];
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -18,14 +20,59 @@ class _MyHomePageState extends State<MyHomePage> {
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         title: Text(widget.title),
       ),
-      body: GridView.builder(
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: MediaQuery.of(context).size.width > 600 ? 4 : 2,
-          childAspectRatio: 0.75
+      body: SizedBox(
+        child: Column(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: filterCtrl,
+                onChanged: (value) {
+                  value = value.trim();
+                  setState(() {
+                    filteredList = recipes
+                        .where((rcp) => rcp.name.startsWith(value))
+                        .toList();
+                  });
+                },
+                decoration: InputDecoration(
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  suffix: IconButton(
+                    onPressed: () {
+                      filterCtrl.clear();
+                      setState(() {
+                        filteredList = recipes;
+                      });
+                    },
+                    icon: Icon(Icons.close),
+                  ),
+                ),
+              ),
+            ),
+            Expanded(
+              flex: 11,
+              child: GridView.builder(
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: MediaQuery.of(context).size.width > 600
+                      ? 4
+                      : 2,
+                  childAspectRatio: 0.75,
+                ),
+                itemBuilder: (ctx, index) =>
+                    RecipeCard(recipe: filteredList[index]),
+                itemCount: filteredList.length,
+              ),
+            ),
+          ],
         ),
-        itemBuilder: (ctx, index) => RecipeCard(recipe: recipes[index]),
-        itemCount: recipes.length,
       ),
     );
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    filteredList = recipes;
   }
 }
