@@ -1,5 +1,6 @@
 List<Recipe> recipes = [
   Recipe(
+    isFavorite: false,
     id: 1,
     name: 'Spicy Chicken Curry',
     category: Category.spicy,
@@ -15,6 +16,7 @@ List<Recipe> recipes = [
     ],
   ),
   Recipe(
+    isFavorite: false,
     id: 2,
     name: 'Chili Garlic Noodles',
     category: Category.spicy,
@@ -30,6 +32,7 @@ List<Recipe> recipes = [
     ],
   ),
   Recipe(
+    isFavorite: false,
     id: 3,
     name: 'Chocolate Chip Cookies',
     category: Category.sweets,
@@ -45,6 +48,7 @@ List<Recipe> recipes = [
     ],
   ),
   Recipe(
+    isFavorite: false,
     id: 4,
     name: 'Baklava',
     category: Category.sweets,
@@ -60,6 +64,7 @@ List<Recipe> recipes = [
     ],
   ),
   Recipe(
+    isFavorite: false,
     id: 5,
     name: 'Tiramisu',
     category: Category.desserts,
@@ -80,6 +85,7 @@ List<Recipe> recipes = [
     ],
   ),
   Recipe(
+    isFavorite: false,
     id: 6,
     name: 'Mango Pudding',
     category: Category.desserts,
@@ -96,21 +102,23 @@ List<Recipe> recipes = [
   ),
 ];
 
-enum Category { spicy, sweets, desserts}
+enum Category { spicy, sweets, desserts }
 
 class Recipe {
   final int id;
 
+  bool isFavorite;
   final String name;
   final Category category;
   final String area;
   final String imageUrl;
   final List<String> ingredients;
   final List<String> instructions;
-  const Recipe({
+  Recipe({
     required this.id,
     required this.name,
     required this.category,
+    this.isFavorite = false,
     required this.area,
     required this.imageUrl,
     required this.ingredients,

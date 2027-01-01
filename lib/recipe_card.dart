@@ -2,17 +2,29 @@ import 'package:_01_recipe_app/recipe.dart';
 import 'package:_01_recipe_app/recipe_details_screen.dart';
 import 'package:flutter/material.dart';
 
-class RecipeCard extends StatelessWidget {
+class RecipeCard extends StatefulWidget {
   final Recipe recipe;
-  const RecipeCard({super.key, required this.recipe});
+  final void Function(Recipe) favFunc;
+
+  const RecipeCard({super.key, required this.recipe, required this.favFunc});
+
+  @override
+  State<RecipeCard> createState() => _RecipeCardState();
+}
+
+class _RecipeCardState extends State<RecipeCard> {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute(
-          builder: (context) => RecipeDetailsScreen(recipe: recipe),
+          builder: (context) => RecipeDetailsScreen(
+            recipe: widget.recipe,
+            favFunc: widget.favFunc,
+          ),
         ),
       ),
+
       child: Card(
         elevation: 10,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -23,21 +35,40 @@ class RecipeCard extends StatelessWidget {
                 borderRadius: const BorderRadius.vertical(
                   top: Radius.circular(16),
                 ),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: Image.network(
-                    recipe.imageUrl,
-                    fit: BoxFit.cover,
-                    errorBuilder: (err, obj, stackTr) =>
-                        const Center(child: Icon(Icons.image_not_supported)),
-                  ),
+                child: Stack(
+                  children: [
+                    SizedBox(
+                      width: double.infinity,
+                      child: Image.network(
+                        widget.recipe.imageUrl,
+                        fit: BoxFit.cover,
+                        errorBuilder: (err, obj, stackTr) => const Center(
+                          child: Icon(Icons.image_not_supported),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      child: IconButton(
+                        color: Colors.white30,
+                        onPressed: () {
+                          widget.favFunc(widget.recipe);
+                        },
+                        icon: Icon(
+                          Icons.favorite,
+                          color: widget.recipe.isFavorite
+                              ? Colors.red
+                              : Colors.black,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
               child: Text(
-                recipe.name,
+                widget.recipe.name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(
@@ -48,7 +79,7 @@ class RecipeCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(
-                recipe.area,
+                widget.recipe.area,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(
@@ -62,5 +93,3 @@ class RecipeCard extends StatelessWidget {
     );
   }
 }
-
-

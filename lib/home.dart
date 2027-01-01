@@ -2,6 +2,9 @@ import 'package:_01_recipe_app/recipe.dart';
 import 'package:_01_recipe_app/recipe_card.dart';
 import 'package:flutter/material.dart';
 
+part 'home_favorites.dart';
+part 'home_main.dart';
+
 class MyHomePage extends StatefulWidget {
   final String title;
   const MyHomePage({super.key, required this.title});
@@ -11,8 +14,8 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  final filterCtrl = TextEditingController();
-  List<Recipe> filteredList = [];
+  int currentIndex = 0;
+  List<Recipe> favorites = [];
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -20,59 +23,41 @@ class _MyHomePageState extends State<MyHomePage> {
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         title: Text(widget.title),
       ),
-      body: SizedBox(
-        child: Column(
+      body: SafeArea(
+        child: IndexedStack(
+          index: currentIndex,
           children: [
-            Expanded(
-              child: TextField(
-                controller: filterCtrl,
-                onChanged: (value) {
-                  value = value.trim();
-                  setState(() {
-                    filteredList = recipes
-                        .where((rcp) => rcp.name.startsWith(value))
-                        .toList();
-                  });
-                },
-                decoration: InputDecoration(
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  suffix: IconButton(
-                    onPressed: () {
-                      filterCtrl.clear();
-                      setState(() {
-                        filteredList = recipes;
-                      });
-                    },
-                    icon: Icon(Icons.close),
-                  ),
-                ),
-              ),
-            ),
-            Expanded(
-              flex: 11,
-              child: GridView.builder(
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: MediaQuery.of(context).size.width > 600
-                      ? 4
-                      : 2,
-                  childAspectRatio: 0.75,
-                ),
-                itemBuilder: (ctx, index) =>
-                    RecipeCard(recipe: filteredList[index]),
-                itemCount: filteredList.length,
-              ),
-            ),
+            MainWidget(favorites: favorites, favFunc: makeFavorite),
+            Favorites(favorites: favorites),
           ],
         ),
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: currentIndex,
+        onTap: (idx) {
+          setState(() {
+            currentIndex = idx;
+          });
+        },
+        items: [
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: "Home"),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.favorite),
+            label: "Favorites",
+          ),
+        ],
       ),
     );
   }
 
-  @override
-  void initState() {
-    super.initState();
-    filteredList = recipes;
+  void makeFavorite(Recipe recipe) {
+    setState(() {
+      if (!favorites.contains(recipe)) {
+        favorites.add(recipe);
+      } else {
+        favorites.remove(recipe);
+      }
+      recipe.isFavorite = !recipe.isFavorite;
+    });
   }
 }
